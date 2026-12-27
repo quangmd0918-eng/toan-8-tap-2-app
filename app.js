@@ -90,23 +90,44 @@
 
   function renderTheory(lesson) {
     const panel = document.getElementById("panel-theory");
+    const rich = (window.THEORY_RICH && window.THEORY_RICH[lesson.id]) || null;
     let cardsHtml = lesson.theory.map((item, i) => `
       <div class="reveal-card">
         <div class="card-title"><span>${item.title}</span><button class="btn-secondary toggle-reveal-btn" data-idx="${i}">👁️ Ẩn/Hiện</button></div>
         <div class="reveal-content" id="rev-${i}">${item.body}</div>
       </div>`).join("");
+
+    const svgHtml = rich ? `<div class="svg-diagram-box"><div style="font-size:12px;font-weight:700;color:#475569;margin-bottom:4px;">🖼️ Hình ảnh minh họa định nghĩa / định lý</div>${rich.svg}</div>` : "";
+    const noteHtml = rich ? `<div class="note-box"><b>⚠️ Chú ý quan trọng:</b> ${rich.note}</div>` : "";
+    const exampleHtml = rich ? `
+      <div class="example-box">
+        <div class="card-title" style="margin-bottom:8px;">
+          <span>💡 Ví dụ minh họa</span>
+          <button class="btn-secondary" id="toggleExampleSolBtn">👁️ Ẩn/Hiện lời giải</button>
+        </div>
+        <div><b>Đề bài:</b> ${rich.example.q}</div>
+        <div class="reveal-content" id="exampleSol" style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);">
+          <b>Lời giải:</b><br>${rich.example.sol}
+        </div>
+      </div>` : "";
+
     panel.innerHTML = `
       <div class="theory-grid">
         <div class="card">
           <div class="card-title"><span>📖 Kiến thức trọng tâm</span><button class="btn-secondary" id="toggleAllRevealBtn">🙈 Ẩn/Hiện tất cả</button></div>
+          ${svgHtml}
           ${cardsHtml}
+          ${noteHtml}
         </div>
         <div class="card">
           <div class="card-title"><span>🎙️ Kịch bản Giọng nói thuyết minh AI</span><button class="btn-primary" id="theorySpeakBtn">🔊 Đọc thuyết minh</button></div>
           <div class="info-box" style="font-size:15px; line-height:1.7;">${lesson.narration}</div>
+          ${exampleHtml}
         </div>
       </div>`;
     panel.querySelectorAll(".toggle-reveal-btn").forEach(btn => { btn.onclick = () => panel.querySelector(`#rev-${btn.dataset.idx}`).classList.toggle("blurred"); });
+    const exBtn = panel.querySelector("#toggleExampleSolBtn");
+    if (exBtn) exBtn.onclick = () => panel.querySelector("#exampleSol").classList.toggle("blurred");
     let allHidden = false;
     panel.querySelector("#toggleAllRevealBtn").onclick = () => {
       allHidden = !allHidden;

@@ -179,6 +179,19 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
 .reveal-content { margin-top: 8px; transition: filter 0.2s; }
 .reveal-content.blurred { filter: blur(6px); user-select: none; }
 
+.svg-diagram-box {
+  background: #ffffff; border: 1px solid var(--border); border-radius: 12px;
+  padding: 10px; margin-bottom: 12px; text-align: center;
+}
+.note-box {
+  background: rgba(245, 158, 11, 0.12); border-left: 4px solid var(--warning);
+  padding: 11px 14px; border-radius: 8px; font-size: 13.5px; line-height: 1.55; margin-top: 10px;
+}
+.example-box {
+  background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.35);
+  border-radius: 12px; padding: 14px; margin-top: 14px; font-size: 14px; line-height: 1.6;
+}
+
 .quiz-container { display: flex; flex-direction: column; gap: 16px; max-width: 860px; margin: 0 auto; }
 .quiz-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
 .quiz-q { font-weight: 700; font-size: 15px; margin-bottom: 12px; }
