@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Toán 8 Tập 2 (KNTT) — Ứng Dụng Giảng Dạy Tương Tác 4.0</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+</head>
+<body class="theme-light" data-chapter="6">
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-icon">📐</div>
+          <div>
+            <div class="brand-title">TOÁN 8 — TẬP 2</div>
+            <div class="brand-sub">Kết nối tri thức với cuộc sống</div>
+          </div>
+        </div>
+        <div class="progress-summary">
+          <span id="progressText">Đã dạy: 0 / 19 bài</span>
+          <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+        </div>
+        <div class="search-box">
+          <input type="text" id="lessonSearch" placeholder="🔍 Tìm bài học, từ khóa..." autocomplete="off" />
+        </div>
+      </div>
+      <nav class="lesson-nav" id="lessonNav"></nav>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" id="toggleSidebarBtn" title="Ẩn/Hiện danh sách bài">☰</button>
+          <div class="lesson-heading">
+            <span class="chapter-pill" id="chapterPill">CHƯƠNG VI</span>
+            <h1 id="lessonTitle">Bài 21. Phân thức đại số</h1>
+          </div>
+        </div>
+
+        <div class="topbar-tools">
+          <div class="tool-group tts-group" title="Giọng nói thuyết minh AI">
+            <button class="tool-btn primary-tts" id="ttsPlayBtn">🔊 Thuyết minh</button>
+            <button class="tool-btn" id="ttsStopBtn" title="Dừng đọc">⏹</button>
+            <select id="ttsRate" class="tool-select" title="Tốc độ đọc">
+              <option value="0.85">0.85x</option>
+              <option value="1" selected>1.0x</option>
+              <option value="1.15">1.15x</option>
+              <option value="1.3">1.3x</option>
+            </select>
+          </div>
+
+          <div class="tool-group timer-group" title="Đồng hồ đếm giờ hoạt động nhóm">
+            <span class="timer-display" id="timerDisplay">03:00</span>
+            <button class="tool-btn" id="timerToggleBtn" title="Bắt đầu / Tạm dừng">▶</button>
+            <button class="tool-btn" id="timerResetBtn" title="Đặt lại">↺</button>
+            <select id="timerPreset" class="tool-select" title="Chọn thời gian">
+              <option value="60">1p</option>
+              <option value="180" selected>3p</option>
+              <option value="300">5p</option>
+            </select>
+          </div>
+
+          <div class="tool-group pen-group" title="Bút vẽ chú thích lên màn hình">
+            <button class="tool-btn" id="penToggleBtn">✏️ Bút vẽ</button>
+            <div class="pen-colors hidden" id="penControls">
+              <button class="color-dot active" data-color="#ef4444" style="background:#ef4444" title="Đỏ"></button>
+              <button class="color-dot" data-color="#2563eb" style="background:#2563eb" title="Xanh dương"></button>
+              <button class="color-dot" data-color="#eab308" style="background:#eab308" title="Vàng"></button>
+              <button class="color-dot" data-color="#10b981" style="background:#10b981" title="Xanh lá"></button>
+              <button class="tool-btn" id="penUndoBtn" title="Hoàn tác">↩</button>
+              <button class="tool-btn" id="penClearBtn" title="Xóa nét vẽ">🗑</button>
+            </div>
+          </div>
+
+          <button class="tool-btn" id="markDoneBtn" title="Đánh dấu đã dạy bài này">☑️ Đã dạy</button>
+          <button class="icon-btn" id="themeToggleBtn" title="Chế độ Sáng / Tối">🌙</button>
+          <button class="icon-btn" id="fullscreenBtn" title="Trình chiếu toàn màn hình">⛶</button>
+        </div>
+      </header>
+
+      <div class="tabs-bar">
+        <div class="tabs-left">
+          <button class="tab-btn active" data-tab="sim">🔬 Mô phỏng &amp; Trực quan</button>
+          <button class="tab-btn" data-tab="theory">📖 Kiến thức &amp; Thuyết minh</button>
+          <button class="tab-btn" data-tab="quiz">🎯 Luyện tập nhanh</button>
+        </div>
+        <div class="tabs-right">
+          <button class="tool-btn" id="prevLessonBtn">◀ Bài trước</button>
+          <button class="tool-btn" id="nextLessonBtn">Bài sau ▶</button>
+        </div>
+      </div>
+
+      <main class="workspace" id="workspace">
+        <section class="tab-panel active" id="panel-sim"></section>
+        <section class="tab-panel" id="panel-theory"></section>
+        <section class="tab-panel" id="panel-quiz"></section>
+      </main>
+    </div>
+  </div>
+
+  <canvas id="annotationCanvas" class="annotation-canvas"></canvas>
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="data.js"></script>
+  <script src="sims_alg_prob.js"></script>
+  <script src="sims_geom_3d.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
