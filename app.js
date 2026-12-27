@@ -140,21 +140,50 @@
     window.renderMathInPage(panel);
   }
 
+  let cachedVoices = [];
+  function loadVoices() {
+    if ("speechSynthesis" in window) cachedVoices = window.speechSynthesis.getVoices() || [];
+  }
+  if ("speechSynthesis" in window) {
+    loadVoices();
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+  }
+
+  function pickVietnameseVoice() {
+    const voices = cachedVoices.length ? cachedVoices : (window.speechSynthesis.getVoices() || []);
+    const isVi = v => (v.lang && v.lang.toLowerCase().replace("_", "-").startsWith("vi")) ||
+                      (v.name && /vietnam|tiếng việt|hoaimy|namminh|linh/i.test(v.name));
+    const viVoices = voices.filter(isVi);
+    if (!viVoices.length) return null;
+    return viVoices.find(v => /natural|online|google|hoaimy|namminh/i.test(v.name)) || viVoices[0];
+  }
+
+  let ttsQueue = [];
+  function speakNextChunk(rate, viVoice, playBtn) {
+    if (!ttsQueue.length) { playBtn.classList.remove("speaking"); return; }
+    const utter = new SpeechSynthesisUtterance(ttsQueue.shift());
+    if (viVoice) utter.voice = viVoice;
+    utter.lang = "vi-VN";
+    utter.rate = rate;
+    utter.onend = () => speakNextChunk(rate, viVoice, playBtn);
+    utter.onerror = () => { ttsQueue = []; playBtn.classList.remove("speaking"); };
+    window.speechSynthesis.speak(utter);
+  }
+
   function speakText(text) {
     if (!("speechSynthesis" in window)) { showToast("Trình duyệt không hỗ trợ đọc giọng nói TTS."); return; }
     window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    const viVoice = window.speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().includes("vi"));
-    if (viVoice) utter.voice = viVoice;
-    utter.lang = "vi-VN";
-    utter.rate = parseFloat(document.getElementById("ttsRate").value) || 1;
+    const viVoice = pickVietnameseVoice();
+    if (!viVoice) {
+      showToast("⚠️ Máy chưa cài giọng tiếng Việt. Khuyên dùng trình duyệt Microsoft Edge để có sẵn giọng Hoài My / Nam Minh tiếng Việt!");
+    }
+    const rate = parseFloat(document.getElementById("ttsRate").value) || 1;
     const playBtn = document.getElementById("ttsPlayBtn");
-    utter.onstart = () => playBtn.classList.add("speaking");
-    utter.onend = () => playBtn.classList.remove("speaking");
-    utter.onerror = () => playBtn.classList.remove("speaking");
-    window.speechSynthesis.speak(utter);
+    ttsQueue = text.split(/(?<=[.!?])\s+/).filter(Boolean);
+    playBtn.classList.add("speaking");
+    speakNextChunk(rate, viVoice, playBtn);
   }
-  function stopTTS() { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); document.getElementById("ttsPlayBtn").classList.remove("speaking"); }
+  function stopTTS() { ttsQueue = []; if ("speechSynthesis" in window) window.speechSynthesis.cancel(); document.getElementById("ttsPlayBtn").classList.remove("speaking"); }
 
   function updateTimerDisplay() {
     document.getElementById("timerDisplay").textContent = `${String(Math.floor(state.timerSec / 60)).padStart(2, "0")}:${String(state.timerSec % 60).padStart(2, "0")}`;
