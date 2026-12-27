@@ -195,6 +195,21 @@
   };
   document.getElementById("ttsPlayBtn").onclick = () => speakText(window.LESSONS[state.currentIdx].narration);
   document.getElementById("ttsStopBtn").onclick = stopTTS;
+
+  document.getElementById("exportVideoBtn").onclick = async () => {
+    const btn = document.getElementById("exportVideoBtn");
+    if (window.AIVideoExporter.isRecording) return;
+    const lesson = window.LESSONS[state.currentIdx];
+    const ch = window.CHAPTERS.find(c => c.id === lesson.chapter);
+    btn.disabled = true;
+    showToast("🎬 Đang kết xuất Video bài giảng AI (11 giây)...");
+    await window.AIVideoExporter.exportLessonVideo(lesson, ch, "Toán 8 Tập 2", (pct) => {
+      btn.textContent = `⏳ ${pct}%`;
+    });
+    btn.textContent = "🎬 Video AI";
+    btn.disabled = false;
+    showToast("✅ Đã tải xong Video bài giảng AI (.webm)!");
+  };
   document.getElementById("timerPreset").onchange = e => { state.timerSec = +e.target.value; state.timerRunning = false; clearInterval(state.timerInterval); document.getElementById("timerToggleBtn").textContent = "▶"; updateTimerDisplay(); };
   document.getElementById("timerResetBtn").onclick = () => { state.timerSec = +document.getElementById("timerPreset").value; state.timerRunning = false; clearInterval(state.timerInterval); document.getElementById("timerToggleBtn").textContent = "▶"; updateTimerDisplay(); };
   document.getElementById("timerToggleBtn").onclick = e => {
