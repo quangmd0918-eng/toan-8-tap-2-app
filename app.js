@@ -141,8 +141,29 @@
   }
 
   let cachedVoices = [];
+  function getViVoices() {
+    const voices = cachedVoices.length ? cachedVoices : (("speechSynthesis" in window ? window.speechSynthesis.getVoices() : []) || []);
+    return voices.filter(v =>
+      (v.lang && v.lang.toLowerCase().replace("_", "-").startsWith("vi")) ||
+      (v.name && /vietnam|tiếng việt|hoaimy|namminh|linh/i.test(v.name))
+    );
+  }
   function loadVoices() {
-    if ("speechSynthesis" in window) cachedVoices = window.speechSynthesis.getVoices() || [];
+    if (!("speechSynthesis" in window)) return;
+    cachedVoices = window.speechSynthesis.getVoices() || [];
+    const sel = document.getElementById("ttsVoiceSelect");
+    if (!sel) return;
+    const viVoices = getViVoices();
+    if (!viVoices.length) {
+      sel.innerHTML = `<option value="">Mặc định (vi-VN)</option>`;
+      return;
+    }
+    const sorted = [...viVoices].sort((a, b) => {
+      const aMale = /namminh|nam\b|male/i.test(a.name) ? -1 : 0;
+      const bMale = /namminh|nam\b|male/i.test(b.name) ? -1 : 0;
+      return aMale - bMale;
+    });
+    sel.innerHTML = sorted.map(v => `<option value="${v.name}">${v.name.replace(/Microsoft |Online \(Natural\) - /g, "")}</option>`).join("");
   }
   if ("speechSynthesis" in window) {
     loadVoices();
@@ -150,12 +171,16 @@
   }
 
   function pickVietnameseVoice() {
-    const voices = cachedVoices.length ? cachedVoices : (window.speechSynthesis.getVoices() || []);
-    const isVi = v => (v.lang && v.lang.toLowerCase().replace("_", "-").startsWith("vi")) ||
-                      (v.name && /vietnam|tiếng việt|hoaimy|namminh|linh/i.test(v.name));
-    const viVoices = voices.filter(isVi);
+    const viVoices = getViVoices();
     if (!viVoices.length) return null;
-    return viVoices.find(v => /natural|online|google|hoaimy|namminh/i.test(v.name)) || viVoices[0];
+    const sel = document.getElementById("ttsVoiceSelect");
+    if (sel && sel.value) {
+      const chosen = viVoices.find(v => v.name === sel.value);
+      if (chosen) return chosen;
+    }
+    return viVoices.find(v => /namminh|nam\b|male/i.test(v.name)) ||
+           viVoices.find(v => /natural|online|google|hoaimy/i.test(v.name)) ||
+           viVoices[0];
   }
 
   let ttsQueue = [];
